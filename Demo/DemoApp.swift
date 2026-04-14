@@ -20,10 +20,10 @@ struct DemoApp: App {
                         Text("Home")
                     }
 
-                DemoView()
+                TodoView()
                     .tabItem {
-                        Image(systemName: "sparkles")
-                        Text("Demo")
+                        Image(systemName: "checklist")
+                        Text("Todo")
                     }
 
                 SettingsView()
