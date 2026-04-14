@@ -8,17 +8,37 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var habits: Habits
+    @State private var showingAdd = false
+    @State private var editMode: EditMode = .inactive
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationView {
+            List {
+                ForEach(habits.items) { habit in
+                    HabitRow(habit: habit)
+                }
+                .onDelete(perform: habits.remove)
+            }
+            .navigationTitle("Habits")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    EditButton()
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { showingAdd = true }) {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .environment(\.editMode, $editMode)
+            .sheet(isPresented: $showingAdd) {
+                AddHabitView().environmentObject(habits)
+            }
         }
-        .padding()
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView().environmentObject(Habits())
 }

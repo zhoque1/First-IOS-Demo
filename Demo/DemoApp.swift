@@ -9,9 +9,30 @@ import SwiftUI
 
 @main
 struct DemoApp: App {
+    @StateObject private var habits = Habits()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            TabView {
+                ContentView()
+                    .tabItem {
+                        Image(systemName: "house")
+                        Text("Home")
+                    }
+
+                DemoView()
+                    .tabItem {
+                        Image(systemName: "sparkles")
+                        Text("Demo")
+                    }
+
+                SettingsView()
+                    .tabItem {
+                        Image(systemName: "gearshape")
+                        Text("Settings")
+                    }
+            }
+            .environmentObject(habits)
         }
     }
 }
