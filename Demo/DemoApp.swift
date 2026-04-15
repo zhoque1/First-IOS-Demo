@@ -14,19 +14,19 @@ struct DemoApp: App {
     var body: some Scene {
         WindowGroup {
             TabView {
-                ContentView()
+                HabitsListView()
                     .tabItem {
                         Image(systemName: "house")
                         Text("Home")
                     }
 
-                TodoView()
+                TodoFeatureView()
                     .tabItem {
                         Image(systemName: "checklist")
                         Text("Todo")
                     }
 
-                SettingsView()
+                SettingsFeatureView()
                     .tabItem {
                         Image(systemName: "gearshape")
                         Text("Settings")
