@@ -26,6 +26,18 @@ struct DemoApp: App {
                         Text("Todo")
                     }
 
+                GamesView()
+                    .tabItem {
+                        Image(systemName: "gamecontroller")
+                        Text("Games")
+                    }
+
+                HealthView()
+                    .tabItem {
+                        Image(systemName: "heart")
+                        Text("Health")
+                    }
+
                 SettingsFeatureView()
                     .tabItem {
                         Image(systemName: "gearshape")
