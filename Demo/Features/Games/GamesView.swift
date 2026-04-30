@@ -1,28 +1,15 @@
 import SwiftUI
 
 struct GamesView: View {
+    @StateObject private var gameManager = GameManager()
+    
     var body: some View {
-        NavigationView {
-            List {
-                NavigationLink(destination: MemoryView()) {
-                    HStack {
-                        Image(systemName: "brain.head.profile")
-                            .foregroundColor(.blue)
-                        Text("Memory Challenge")
-                            .font(.headline)
-                        Spacer()
-                        Text("Card Matching")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.vertical, 8)
-                }
-                // Add more games here in the future
-                Text("More games coming soon...")
-                    .foregroundColor(.secondary)
-                    .italic()
+        ZStack {
+            if gameManager.isGameActive, let level = gameManager.selectedLevel {
+                MemoryView(gameLevel: level, gameManager: gameManager)
+            } else {
+                LevelSelectView(gameManager: gameManager)
             }
-            .navigationTitle("Games")
         }
     }
 }

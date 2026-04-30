@@ -12,14 +12,30 @@ struct MemoryView: View {
     @State private var flippedCards: [Int] = []
     @State private var matchedPairs = 0
     @State private var isGameCompleted = false
+    @State private var startTime: Date?
+    @State private var score: Int = 0
+    let gameLevel: GameLevel
+    @ObservedObject var gameManager: GameManager
 
-    let cardContents = ["A", "B", "C", "D", "E", "F", "G", "H"]
+    let cardContentsLetters = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+    let cardContentsEmojis = ["😀", "😂", "😍", "🤔", "😎", "🎉", "🚀", "⭐", "🎮", "🍕", "🎵", "🌈", "🏆", "🎨", "🔥", "💡"]
 
     var body: some View {
         VStack {
-            Text("Memory Challenge")
-                .font(.largeTitle)
-                .padding()
+            HStack {
+                Button(action: {
+                    gameManager.endGame()
+                }) {
+                    Text("Back")
+                }
+                Spacer()
+                Text(gameLevel.name)
+                    .font(.headline)
+                Spacer()
+                Text("Pairs: \(matchedPairs)")
+                    .font(.caption)
+            }
+            .padding()
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 10) {
                 ForEach(cards.indices, id: \.self) { index in
@@ -29,14 +45,20 @@ struct MemoryView: View {
             .padding()
 
             if isGameCompleted {
-                Text("Completed! Great job busting your memory.")
-                    .font(.headline)
-                    .foregroundColor(.green)
-                    .padding()
-                Button("New Game") {
-                    startNewGame()
+                VStack(spacing: 12) {
+                    Text("Completed!")
+                        .font(.headline)
+                        .foregroundColor(.green)
+                    Text("Great job busting your memory.")
+                        .font(.body)
+                    Text("Score: \(score)")
+                        .font(.title2)
+                    Button("Play Again") {
+                        startNewGame()
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
+                .padding()
             }
 
             Spacer()
@@ -47,11 +69,18 @@ struct MemoryView: View {
     }
 
     private func startNewGame() {
-        let shuffledContents = (cardContents + cardContents).shuffled()
+        let pairCount = gameLevel.difficulty
+        let cardContents = gameLevel.cardType == .letters
+            ? cardContentsLetters.shuffled().prefix(pairCount).map { String($0) }
+            : cardContentsEmojis.shuffled().prefix(pairCount).map { String($0) }
+        
+        let shuffledContents = (Array(cardContents) + Array(cardContents)).shuffled()
         cards = shuffledContents.map { Card(content: $0) }
         flippedCards = []
         matchedPairs = 0
         isGameCompleted = false
+        startTime = Date()
+        score = 0
     }
 
     private func flipCard(at index: Int) {
@@ -68,8 +97,9 @@ struct MemoryView: View {
                 cards[first].isMatched = true
                 cards[second].isMatched = true
                 matchedPairs += 1
-                if matchedPairs == cardContents.count {
+                if matchedPairs == (gameLevel.difficulty) {
                     isGameCompleted = true
+                    score = calculateTotalScore()
                 }
             } else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -79,6 +109,13 @@ struct MemoryView: View {
             }
             flippedCards = []
         }
+    }
+
+    private func calculateTotalScore() -> Int {
+        guard let startTime = startTime else { return 0 }
+        let elapsedTime = Date().timeIntervalSince(startTime)
+        let baseScore = gameLevel.difficulty * 100  // 100 points per pair
+        return max(0, baseScore - Int(elapsedTime))
     }
 }
 
@@ -109,11 +146,5 @@ struct CardView: View {
         .onTapGesture {
             onTap(index)
         }
-    }
-}
-
-struct MemoryView_Previews: PreviewProvider {
-    static var previews: some View {
-        MemoryView()
     }
 }
